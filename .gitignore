@@ -1,6 +1,1 @@
-.direnv
-AGENTS.md
-target
-result
-.pre-commit-config.yaml
-docs/review-by-codex.maki
+/.pre-commit-config.yaml

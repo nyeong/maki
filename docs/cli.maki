@@ -1,0 +1,27 @@
+= CLI
+
+아래의 도구를 지원해야합니다.
+
+: `maki compile <file>`
+  특정 파일을 컴파일합니다. HTML, json을 지원합니다.
+
+: `maki build`
+  프로젝트 전체를 해석하여 빌드합니다. HTML, json을 지원합니다.
+
+: `maki serve`
+  서버를 띄웁니다.
+
+: `maki fmt`
+  파일 혹은 프로젝트 전체를 포매팅합니다.
+
+: `maki lint`
+  파일 혹은 프로젝트 전체에서 문제를 찾습니다.
+
+: `maki lsp`
+  lsp를 실행합니다.
+
+: `maki backlinks <file>`
+  해당 파일을 가리키는 링크를 찾습니다.
+
+: `maki agenda <date>`
+  해당 날과 관련된 일정을 찾습니다

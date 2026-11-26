@@ -1,0 +1,249 @@
+= 언어 컨셉 스케치
+
+maki는 아래를 목표로 한다.
+
+1. 확장 가능한
+   - 이를 위해 확장 블록을 따로 두고 외부에 맡기자
+2. 읽기 쉬운
+   - 이를 위해 line prefix를 적극 사용하고, 비 ASCII도 적극 채용하자
+3. 쓰기 쉬운
+   - 이를 위해 LSP, formatter, linter를 1급으로 지원하자
+4. 해석하기 쉬운
+   - 이를 위해 날짜 등 주요 데이터를 위한 문법을 따로 두자
+
+이하 내용은 컨셉 스케치이며 확정안이 아니다
+
+== 필요 구문들
+
+- [ ] paragraph (with soft break)
+  ; paragraph line one
+  ; paragraph line two
+  ;
+  ; another paragraph
+- [ ] header (level 1–6)
+  ; = header L1
+  ; == header L2
+  ; === header L3
+  ; ==== header L4
+  ; ===== header L5
+  ; ====== header L6
+- [ ] definition list
+  ; : Item 1
+  ;   Description of item 1
+- [ ] ordered list
+  ; 1. body
+  ; 2. body
+  ;    1. nested
+- [ ] unordered list
+  ; - body
+  ; - body
+  ;   - nested
+- [ ] mixed nested list
+  ; - body
+  ;   1. nested ordered
+  ;      - nested unordered
+- [ ] todo list (todo / done)
+  ; - [ ] todo
+  ; - [x] done
+  ; - [-] semi done
+  ;   - [x] nested done
+- [ ] list with child blocks
+  ; - body
+  ;   > quote
+  ; - body
+  ;   ; code
+- [ ] code block (line prefix)
+  ; --v lang: rust
+  ; ; fn main() {
+  ; ;     println!("hello");
+  ; ; }
+- [ ] quote (nested blocks)
+  ; > = quoted header
+  ; >
+  ; > body with *strong*
+  ; > - item
+- [ ] quote (no nested blocks and preserve line breaks)
+  ; >> line one
+  ; >> line two
+- [ ] code container
+  ; ---code rust
+  ; fn main() {}
+  ; ---
+- [ ] quote container
+  ; ---quote
+  ; = quoted header
+  ; - item
+  ; ---
+- [ ] raw text container (text / pre)
+  ; ---text
+  ; a long line that wraps to the screen width
+  ; ---
+  ;
+  ; ---pre
+  ; line breaks and spacing are preserved
+  ; ---
+- [ ] unknown container (raw body; extension semantics are undefined)
+  ; ---custom option
+  ; raw body
+  ; ---
+  ;
+  ; ----
+  ; raw body without a kind
+  ; ----
+- [ ] table (header / separator / body)
+  ; | name | value    |
+  ; |------|----------|
+  ; | one  | *strong* |
+  ; |------|----------|
+  ; | two | `code` |
+- [ ] document property (before the first block)
+  ; --^ title: Page Title
+  ; --^ created: [2026-06-24]
+  ; --^ publish: all
+- [ ] previous block property
+  ; = header
+- [ ] next block property
+  ; --v lang: rust
+  ; ; fn main() {}
+- [ ] custom property
+  ; --v deadline: <2026-11-30>
+  ; = task
+- [ ] inline
+  ; body with `inline code`
+- [ ] strong
+  ; *strong*
+- [ ] italic
+  ; /italic/
+- [ ] highlight
+- [ ] nested inline formatting
+  ; *strong with /italic/ and `code`*
+- [ ] superscript / subscript
+  ; x^{2} + y_{n}
+- [ ] insertion / deletion
+  ; +{new text} -{old text}
+- [ ] link to document (legacy lookup)
+  ; [[file-name]]
+  ; [title][[file-name]]
+- [ ] link to document (project root / child)
+  ; [[/plans/job-search]]
+  ; [[+coding-test]]
+- [ ] link to heading (current / other document)
+  ; [[#header]]
+  ; [[file-name#header]]
+  ; [[/plans/job-search#Coding Test]]
+  ; [[+coding-test#Problem Selection]]
+- [ ] link to explicit block ID
+  ; [[@section-id]]
+  ; [[/plans/job-search@my-schedule]]
+  ; [[+coding-test@week-1]]
+- [ ] direct link (local path / fragment)
+  ; [Download](assets/archive.zip)
+  ; [Project index](/.maki/project-index.json)
+  ; [Section](#section-id)
+- [ ] external HTTP / HTTPS link
+  ; <https://example.com>
+  ; [title]<https://example.com/path>
+- [ ] use a reference (default title / custom title)
+  ; [reference][]
+  ; [title][reference]
+  ;
+  ; [reference]: <https://example.com>
+- [ ] define a reference (URL / document / date / date range / prose)
+  ; [url]: <https://example.com>
+  ; [document]: [[/plans/job-search]]
+  ; [date]: [2026-11-26]
+  ; [range]: [2026-11-26/2026-11-30]
+  ; [note]: explanatory *text*
+- [ ] footnote (key / custom title / automatic number)
+  ; body[^note][].
+  ; body[^explanation][note].
+  ; body[^][note].
+  ;
+  ; [note]: explanatory *text*.
+- [ ] reference date (day / month / ISO week / weekday)
+  ; [2026-11-26]
+  ; [2026-11]
+  ; [2026-W48]
+  ; [2026-W48-4]
+- [ ] event date (day / month / ISO week / weekday)
+  ; <2026-11-26>
+  ; <2026-11>
+  ; <2026-W48>
+  ; <2026-W48-4>
+- [ ] date with display suffix (time is display text)
+  ; [2026-11-26 Thu]
+  ; <2026-11-26 10:00>
+- [ ] date range (same marker kind; day endpoints)
+  ; [2026-11-26/2026-11-30]
+  ; [2026-W48-1/2026-W48-5]
+  ; <2026-11-26 10:00/2026-11-26 12:00>
+- [ ] inline escape (ASCII punctuation)
+  ; \*literal stars\*
+  ; \[literal reference][]
+  ; \[literal note][[target]]
+  ; \\ literal backslash
+- [ ] paragraph block-start escape
+  ; \= this is a paragraph, not a header
+  ; \- this is a paragraph, not a list
+
+== 해결해야할 부분
+
+- 파일 시스템과 문서의 관계
+  - document:chapter
+    - `maki-guide/install.maki`, `maki-guide/usecase.maki`
+  - category:document
+    - `project/maki.maki`, `project/nixos.maki`
+  - document:edition
+    - `install/ko.maki`, `install/en.maki`
+- 어디부터 어디까지 문서인가 (예: asciidoc은 파일=문서가 아님)
+- 문서의 제목
+  - 파일명과 문서의 제목의 관계는?
+    - 파일명이 그대로 문서의 제목이 될 것인가
+      - 이 경우 대소문자 구분 등은 어떻게 하는가
+    - 문서의 제목은 별도로 정할 것인가
+      - 이 경우 파일명은 무엇을 의미하는가
+  - 문서끼리 링크를 어떻게 걸 것인가
+    - 파일명이 기준인가
+    - 문서의 제목이 기준인가
+  - 문서의 제목은 어떻게 정하는가
+    - 별도의 문법을 둘 것인가(`--^ title: ...`)
+    - 탑 레벨 헤더(H1)를 문서의 제목으로 볼 것인가 (`= ...`)
+  - 문서의 제목은 유일해야하는가?
+- 문서 간 링크
+  - 무엇을 기준으로 링크를 걸 것인가?
+    - 파일명?
+    - 문서의 제목?
+    - 프로젝트 루트로부터의 문서 경로?
+    - 현재 파일로부터의 상대적 문서 경로?
+
+== 참고
+
+Markdown, AsciiDoc, reStructuredText, LaTeX, Org-mode, Pandoc
+Djot, MyST, Quarto, Markdoc, Lean Verso
+
+=== 한국어 어문 규범에서 가져올 점
+
+- 쌍점(:)
+  - 장과 절을 구별할 때 `:`을 쓴다
+  - 「한글 맞춤법」 부록:6:3
+- 겹낫표와 겹화살괄호
+  - 책의 제목이나 신문 이름 등을 나타낼 때 쓴다.
+  - 대신 큰따옴표(“”)를 쓸 수 있다
+- 홑낫표와 홑화살괄호
+  - 소제목, 그림이나 노래와 같은 예술 작품의 제목, 상호, 법률, 규정 등을 나타낼 때 쓴다.
+  - 대신 작은따옴표(‘’)를 쓸 수 있다
+- 물결표
+  - 기간이나 거리 또는 범위를 나타낼 때 쓴다.
+- 드러냄표
+  - 위에 방점 찍는 거
+
+
+『RFC 9110』§ 7.1
+『...』
+「...」
+
+《...》
+〈...〉
+
+【...】
+〔...〕
