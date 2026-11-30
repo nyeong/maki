@@ -76,12 +76,13 @@ fn update_documents(
         }
         DidChangeTextDocument::METHOD => {
             let params: DidChangeTextDocumentParams = serde_json::from_value(notification.params)?;
-            if let Some(text) = documents.get_mut(&params.text_document.uri) {
-                for change in params.content_changes {
-                    if change.range.is_none() {
-                        *text = change.text;
-                    }
-                }
+            if let Some(text) = documents.get_mut(&params.text_document.uri)
+                && let Some(change) = params
+                    .content_changes
+                    .into_iter()
+                    .rfind(|change| change.range.is_none())
+            {
+                *text = change.text;
             }
         }
         DidCloseTextDocument::METHOD => {
