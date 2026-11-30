@@ -1,0 +1,55 @@
+==================
+Headings and paragraphs
+==================
+
+= 작업 노트
+첫 문장
+둘째 문장
+\= 본문에 있는 등호
+
+====== 여섯 번째 레벨
+======= 문단
+=공백이 없는 문단
+
+---
+
+(document
+  (section
+    heading: (heading)
+    (paragraph
+      (text_line)
+      (text_line)
+      (escaped_heading))
+    (section
+      heading: (heading)
+      (paragraph
+        (text_line)
+        (text_line)))))
+
+==================
+Sibling and nested sections
+==================
+
+Introduction
+= Parent
+Parent body
+=== First child
+First body
+== Second child
+Second body
+== Third child
+Third body
+= Next parent
+Next body
+
+---
+
+(document
+  (paragraph (text_line))
+  (section
+    heading: (heading)
+    (paragraph (text_line))
+    (section heading: (heading) (paragraph (text_line)))
+    (section heading: (heading) (paragraph (text_line)))
+    (section heading: (heading) (paragraph (text_line))))
+  (section heading: (heading) (paragraph (text_line))))

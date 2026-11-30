@@ -1,0 +1,10 @@
+[language-server.maki-lsp]
+command = "maki"
+args = ["lsp"]
+
+[[language]]
+name = "maki"
+scope = "source.maki"
+file-types = ["maki"]
+roots = ["maki.toml"]
+language-servers = ["maki-lsp"]

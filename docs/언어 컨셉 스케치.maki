@@ -121,21 +121,21 @@ maki는 아래를 목표로 한다.
   ; x^{2} + y_{n}
 - [ ] insertion / deletion
   ; +{new text} -{old text}
-- [ ] link to document (legacy lookup)
+- [ ] link to document (base directory / current document)
   ; [[file-name]]
   ; [title][[file-name]]
-- [ ] link to document (project root / child)
-  ; [[/plans/job-search]]
-  ; [[+coding-test]]
+  ; [[plans/job-search]]
+  ; [[./coding-test]]
+  ; [[..]]
 - [ ] link to heading (current / other document)
   ; [[#header]]
   ; [[file-name#header]]
-  ; [[/plans/job-search#Coding Test]]
-  ; [[+coding-test#Problem Selection]]
+  ; [[plans/job-search#Coding Test]]
+  ; [[./coding-test#Problem Selection]]
 - [ ] link to explicit block ID
   ; [[@section-id]]
-  ; [[/plans/job-search@my-schedule]]
-  ; [[+coding-test@week-1]]
+  ; [[plans/job-search@my-schedule]]
+  ; [[./coding-test@week-1]]
 - [ ] direct link (local path / fragment)
   ; [Download](assets/archive.zip)
   ; [Project index](/.maki/project-index.json)
@@ -150,7 +150,7 @@ maki는 아래를 목표로 한다.
   ; [reference]: <https://example.com>
 - [ ] define a reference (URL / document / date / date range / prose)
   ; [url]: <https://example.com>
-  ; [document]: [[/plans/job-search]]
+  ; [document]: [[plans/job-search]]
   ; [date]: [2026-11-26]
   ; [range]: [2026-11-26/2026-11-30]
   ; [note]: explanatory *text*
@@ -186,35 +186,11 @@ maki는 아래를 목표로 한다.
   ; \= this is a paragraph, not a header
   ; \- this is a paragraph, not a list
 
-== 해결해야할 부분
+== 파일과 문서
 
-- 파일 시스템과 문서의 관계
-  - document:chapter
-    - `maki-guide/install.maki`, `maki-guide/usecase.maki`
-  - category:document
-    - `project/maki.maki`, `project/nixos.maki`
-  - document:edition
-    - `install/ko.maki`, `install/en.maki`
-- 어디부터 어디까지 문서인가 (예: asciidoc은 파일=문서가 아님)
-- 문서의 제목
-  - 파일명과 문서의 제목의 관계는?
-    - 파일명이 그대로 문서의 제목이 될 것인가
-      - 이 경우 대소문자 구분 등은 어떻게 하는가
-    - 문서의 제목은 별도로 정할 것인가
-      - 이 경우 파일명은 무엇을 의미하는가
-  - 문서끼리 링크를 어떻게 걸 것인가
-    - 파일명이 기준인가
-    - 문서의 제목이 기준인가
-  - 문서의 제목은 어떻게 정하는가
-    - 별도의 문법을 둘 것인가(`--^ title: ...`)
-    - 탑 레벨 헤더(H1)를 문서의 제목으로 볼 것인가 (`= ...`)
-  - 문서의 제목은 유일해야하는가?
-- 문서 간 링크
-  - 무엇을 기준으로 링크를 걸 것인가?
-    - 파일명?
-    - 문서의 제목?
-    - 프로젝트 루트로부터의 문서 경로?
-    - 현재 파일로부터의 상대적 문서 경로?
+개인 노트와 위키를 기준으로 파일과 링크의 규칙을 정합니다. 문서를 어디에 둘지는 [[주요 개념#문서를 나누는 방법]], 경로를 어떻게 해석할지는 [[링크#문서 링크]]를 참조하세요.
+
+- 문서 경로를 비교할 때 대소문자와 유니코드 정규화를 어떻게 다룰 것인가?
 
 == 참고
 
