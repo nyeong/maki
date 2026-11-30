@@ -42,6 +42,13 @@
                 entry = "${pkgs.rustfmt}/bin/rustfmt --edition 2024 --check";
                 pass_filenames = true;
               };
+              docs-consistency = {
+                enable = true;
+                name = "Check staged changes against docs/";
+                entry = "${pkgs.python3}/bin/python3 scripts/check-docs.py";
+                always_run = true;
+                pass_filenames = false;
+              };
             };
           };
         }
@@ -58,9 +65,13 @@
             packages = with pkgs; [
               cargo
               clippy
+              git
+              nodejs
+              python3
               rust-analyzer
               rustc
               rustfmt
+              tree-sitter
             ];
           };
         }
