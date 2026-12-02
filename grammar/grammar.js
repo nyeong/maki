@@ -3,6 +3,7 @@ const whitespace = "\\t\\x0B-\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2
 const text = "[" + whitespace + "]*[^\\n" + whitespace + "][^\\n]*";
 const levels = [1, 2, 3, 4, 5, 6];
 const sectionAt = ($, level) => alias($["_section_" + level], $.section);
+const headingToken = marker => token(prec(1, new RustRegex(marker + " " + text)));
 
 module.exports = grammar({
   name: "maki",
@@ -10,9 +11,14 @@ module.exports = grammar({
 
   rules: {
     document: $ => seq(
-      repeat($._content),
+      repeat($._blank_line),
+      optional(seq(
+        choice($.document_title, $.paragraph),
+        repeat($._content),
+      )),
       repeat(choice(...levels.map(level => sectionAt($, level)))),
     ),
+    document_title: $ => headingToken("="),
     _content: $ => choice($.paragraph, $._blank_line),
 
     // A section ends at the next heading of the same or shallower level.
@@ -30,7 +36,7 @@ module.exports = grammar({
 
     ...Object.fromEntries(levels.map(level => [
       "_heading_" + level,
-      $ => token(prec(1, new RustRegex("=".repeat(level) + " " + text))),
+      $ => headingToken("=".repeat(level + 1)),
     ])),
 
     paragraph: $ => prec.right(seq(
@@ -39,7 +45,7 @@ module.exports = grammar({
       optional($._newline),
     )),
 
-    escaped_heading: $ => token(prec(1, new RustRegex("\\\\={1,6} " + text))),
+    escaped_heading: $ => headingToken("\\\\={1,7}"),
     _paragraph_line: $ => choice($.escaped_heading, $.text_line),
     text_line: $ => new RustRegex(text),
 

@@ -9,6 +9,10 @@
       "required": false,
       "types": [
         {
+          "type": "document_title",
+          "named": true
+        },
+        {
           "type": "paragraph",
           "named": true
         },
@@ -71,6 +75,10 @@
   {
     "type": "\n",
     "named": false
+  },
+  {
+    "type": "document_title",
+    "named": true
   },
   {
     "type": "escaped_heading",

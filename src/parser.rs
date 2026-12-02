@@ -10,7 +10,15 @@ unsafe extern "C" {
 
 #[derive(Debug, Serialize)]
 pub struct Document {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<DocumentTitle>,
     pub blocks: Vec<Block>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DocumentTitle {
+    pub text: String,
+    pub span: Range<usize>,
 }
 
 #[derive(Debug, Serialize)]
@@ -58,33 +66,43 @@ pub fn parse(source: &str) -> io::Result<Document> {
         ));
     }
 
-    let mut blocks = Vec::new();
-    collect_blocks(source, root, &mut blocks);
-    Ok(Document { blocks })
+    let mut document = Document {
+        title: None,
+        blocks: Vec::new(),
+    };
+    collect_nodes(source, root, &mut document);
+    Ok(document)
 }
 
-fn collect_blocks(source: &str, container: Node<'_>, blocks: &mut Vec<Block>) {
+fn collect_nodes(source: &str, container: Node<'_>, document: &mut Document) {
     let mut cursor = container.walk();
     for node in container.named_children(&mut cursor) {
         match node.kind() {
-            "section" => collect_blocks(source, node, blocks),
-            "heading" => blocks.push(heading(source, node)),
-            "paragraph" => blocks.push(paragraph(source, node)),
+            "document_title" => {
+                let (_, text, span) = heading_parts(source, node);
+                document.title = Some(DocumentTitle { text, span });
+            }
+            "section" => collect_nodes(source, node, document),
+            "heading" => {
+                let (marker_len, text, span) = heading_parts(source, node);
+                document.blocks.push(Block::Heading {
+                    level: marker_len - 1,
+                    text,
+                    span,
+                });
+            }
+            "paragraph" => document.blocks.push(paragraph(source, node)),
             _ => unreachable!("unexpected document node: {}", node.kind()),
         }
     }
 }
 
-fn heading(source: &str, node: Node<'_>) -> Block {
+fn heading_parts(source: &str, node: Node<'_>) -> (usize, String, Range<usize>) {
     let span = line_span(source, node);
     let (marker, text) = source[span.clone()]
         .split_once(' ')
         .expect("a heading includes a space after its marker");
-    Block::Heading {
-        level: marker.len(),
-        text: text.trim().to_owned(),
-        span,
-    }
+    (marker.len(), text.trim().to_owned(), span)
 }
 
 fn paragraph(source: &str, node: Node<'_>) -> Block {
@@ -122,14 +140,10 @@ mod tests {
 
     #[test]
     fn tracks_utf8_spans_across_crlf_and_escaped_prefixes() {
-        let source = "= 제목\r\n《문단》\r\n\\= 그대로\r\n\r\n====== 끝";
+        let source = "\u{3000}\r\n= 제목\r\n《문단》\r\n\\= 그대로\r\n\r\n======= 끝";
         let document = parse(source).expect("parse example");
+        let title = document.title.expect("document title");
         let [
-            Block::Heading {
-                level: 1,
-                text: title,
-                span: title_span,
-            },
             Block::Paragraph {
                 text,
                 span: paragraph_span,
@@ -140,20 +154,25 @@ mod tests {
             panic!("unexpected blocks: {:?}", document.blocks);
         };
 
-        assert_eq!(title, "제목");
-        assert_eq!(&source[title_span.clone()], "= 제목");
+        assert_eq!(title.text, "제목");
+        assert_eq!(&source[title.span], "= 제목");
         assert_eq!(text, "《문단》\n= 그대로");
         assert_eq!(&source[paragraph_span.clone()], "《문단》\r\n\\= 그대로");
     }
 
     #[test]
     fn keeps_bom_and_nul_as_text_and_accepts_unicode_blank_lines() {
-        let source = "\u{feff}= 문단\0\r\n\u{3000}\r\n= \u{3000}\r\n= 제목\0";
+        let source = "\u{feff}= 문단\0\r\n\u{3000}\r\n= \u{3000}\r\n== 제목\0";
         let document = parse(source).expect("parse example");
+        assert!(document.title.is_none());
         let [
             Block::Paragraph { text: first, .. },
             Block::Paragraph { text: second, .. },
-            Block::Heading { text: title, .. },
+            Block::Heading {
+                level: 1,
+                text: heading,
+                ..
+            },
         ] = document.blocks.as_slice()
         else {
             panic!("unexpected blocks: {:?}", document.blocks);
@@ -161,6 +180,6 @@ mod tests {
 
         assert_eq!(first, "\u{feff}= 문단\0");
         assert_eq!(second, "= \u{3000}");
-        assert_eq!(title, "제목\0");
+        assert_eq!(heading, "제목\0");
     }
 }

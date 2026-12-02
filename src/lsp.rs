@@ -150,22 +150,30 @@ fn document_symbols(
         Position::new(line as u32, character as u32)
     };
 
-    let symbols = document.blocks.into_iter().filter_map(|block| {
-        let Block::Heading { text, span, .. } = block else {
-            return None;
-        };
+    let make_symbol = |text: String, span: std::ops::Range<usize>, kind| {
         let title_end = span.start + source[span.clone()].trim_end().len();
-        Some(DocumentSymbol {
+        DocumentSymbol {
             selection_range: Range::new(position(title_end - text.len()), position(title_end)),
             range: Range::new(position(span.start), position(span.end)),
             name: text,
-            kind: SymbolKind::STRING,
+            kind,
             detail: None,
             tags: None,
             deprecated: None,
             children: None,
-        })
+        }
+    };
+    let title = document
+        .title
+        .into_iter()
+        .map(|title| make_symbol(title.text, title.span, SymbolKind::FILE));
+    let headings = document.blocks.into_iter().filter_map(|block| {
+        let Block::Heading { text, span, .. } = block else {
+            return None;
+        };
+        Some(make_symbol(text, span, SymbolKind::STRING))
     });
+    let symbols = title.chain(headings);
     Ok(if hierarchical {
         DocumentSymbolResponse::Nested(symbols.collect())
     } else {
@@ -191,12 +199,14 @@ mod tests {
     #[test]
     fn selects_heading_text_in_utf16_columns() {
         let uri = Url::parse("file:///note.maki").unwrap();
-        let symbols = document_symbols("본문\r\n==  한🙂   \r\n\\= 문단", uri, true).unwrap();
+        let symbols = document_symbols("= 문서\r\n==  한🙂   \r\n= 문단", uri, true).unwrap();
         let DocumentSymbolResponse::Nested(symbols) = symbols else {
             panic!("expected document symbols");
         };
-        assert_eq!(symbols.len(), 1);
-        let symbol = &symbols[0];
+        assert_eq!(symbols.len(), 2);
+        assert_eq!(symbols[0].name, "문서");
+        assert_eq!(symbols[0].kind, SymbolKind::FILE);
+        let symbol = &symbols[1];
         assert_eq!(symbol.name, "한🙂");
         assert_eq!(
             symbol.selection_range,
