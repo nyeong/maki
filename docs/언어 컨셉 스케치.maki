@@ -1,70 +1,15 @@
 = 언어 컨셉 스케치
 
-maki는 아래를 목표로 한다.
+이하 내용은 컨셉 스케치를 위한 가안이며 확정안이 아님
 
-1. 확장 가능한
-   - 이를 위해 확장 블록을 따로 두고 외부에 맡기자
-2. 읽기 쉬운
-   - 이를 위해 line prefix를 적극 사용하고, 비 ASCII도 적극 채용하자
-3. 쓰기 쉬운
-   - 이를 위해 LSP, formatter, linter를 1급으로 지원하자
-4. 해석하기 쉬운
-   - 이를 위해 날짜 등 주요 데이터를 위한 문법을 따로 두자
+== 디자인 원칙
 
-이하 내용은 컨셉 스케치이며 확정안이 아니다
+1. [[index]]의 원칙을 준수할 것.
+2. 한국어 문법 규정, RFC, 공문서 규정 등을 참고할 것
+3. ASCII에 얽매이지 않을 것.
 
 == 필요 구문들
 
-- [ ] paragraph (with soft break)
-  ; paragraph line one
-  ; paragraph line two
-  ;
-  ; another paragraph
-- [ ] header (level 1–6)
-  ; = header L1
-  ; == header L2
-  ; === header L3
-  ; ==== header L4
-  ; ===== header L5
-  ; ====== header L6
-- [ ] definition list
-  ; : Item 1
-  ;   Description of item 1
-- [ ] ordered list
-  ; 1. body
-  ; 2. body
-  ;    1. nested
-- [ ] unordered list
-  ; - body
-  ; - body
-  ;   - nested
-- [ ] mixed nested list
-  ; - body
-  ;   1. nested ordered
-  ;      - nested unordered
-- [ ] todo list (todo / done)
-  ; - [ ] todo
-  ; - [x] done
-  ; - [-] semi done
-  ;   - [x] nested done
-- [ ] list with child blocks
-  ; - body
-  ;   > quote
-  ; - body
-  ;   ; code
-- [ ] code block (line prefix)
-  ; --v lang: rust
-  ; ; fn main() {
-  ; ;     println!("hello");
-  ; ; }
-- [ ] quote (nested blocks)
-  ; > = quoted header
-  ; >
-  ; > body with *strong*
-  ; > - item
-- [ ] quote (no nested blocks and preserve line breaks)
-  ; >> line one
-  ; >> line two
 - [ ] code container
   ; ---code rust
   ; fn main() {}
@@ -188,8 +133,6 @@ maki는 아래를 목표로 한다.
 
 == 파일과 문서
 
-개인 노트와 위키를 기준으로 파일과 링크의 규칙을 정합니다. 문서를 어디에 둘지는 [[주요 개념#문서를 나누는 방법]], 경로를 어떻게 해석할지는 [[링크#문서 링크]]를 참조하세요.
-
 - 문서 경로를 비교할 때 대소문자와 유니코드 정규화를 어떻게 다룰 것인가?
 
 == 참고
@@ -223,3 +166,30 @@ Djot, MyST, Quarto, Markdoc, Lean Verso
 
 【...】
 〔...〕
+
+== config 선언으로 활용하기
+
+--v lang: maki
+; = config
+; --^ a: 1
+;
+; == section
+; --^ b: 2
+;
+; === lowerSection
+; --^ c: 3
+
+위가 아래처럼
+
+--v lang: json
+; {
+;   "a": 1
+;   "section": {
+;     "b": 2
+;     "lowerSection": {
+;       "c": 3
+;     }
+;   }
+; }
+
+== 나무위키 식 틀, 분류

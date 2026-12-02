@@ -1,31 +1,7 @@
 = CLI
 
-== 현재 지원
-
 : `maki compile <file>`
   파일의 헤딩과 문단을 파싱해 JSON을 표준 출력에 씁니다.
 
 : `maki lsp`
   표준 입출력으로 연결하는 언어 서버를 실행합니다.
-
-== 이후 구현
-
-`maki compile`에 HTML 출력을 추가할 계획입니다.
-
-: `maki build`
-  프로젝트 전체를 해석하여 빌드합니다. HTML, json을 지원합니다.
-
-: `maki serve`
-  서버를 띄웁니다.
-
-: `maki fmt`
-  파일 혹은 프로젝트 전체를 포매팅합니다.
-
-: `maki lint`
-  파일 혹은 프로젝트 전체에서 문제를 찾습니다.
-
-: `maki backlinks <file>`
-  해당 파일을 가리키는 링크를 찾습니다.
-
-: `maki agenda <date>`
-  해당 날과 관련된 일정을 찾습니다
