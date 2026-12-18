@@ -15,9 +15,13 @@ fn main() -> ExitCode {
             (Some(command), Some(file), None) if command == "compile" => {
                 compile(Path::new(&file)).map_err(Into::into)
             }
+            (Some(command), None, None) if command == "--version" => {
+                println!("maki {}", env!("CARGO_PKG_VERSION"));
+                Ok(())
+            }
             (Some(command), None, None) if command == "lsp" => lsp::run(),
             _ => {
-                eprintln!("Usage: maki compile <file>\n       maki lsp");
+                eprintln!("Usage: maki compile <file>\n       maki lsp\n       maki --version");
                 return ExitCode::FAILURE;
             }
         };
