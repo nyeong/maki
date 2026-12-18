@@ -1,0 +1,6 @@
+name = "Maki"
+grammar = "maki"
+path_suffixes = ["maki"]
+tab_size = 2
+hard_tabs = false
+soft_wrap = "editor_width"

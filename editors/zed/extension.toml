@@ -1,0 +1,11 @@
+id = "maki"
+name = "Maki"
+version = "0.0.1"
+schema_version = 1
+authors = ["An Nyeong <me@annyeong.me>"]
+description = "Maki language support"
+repository = "https://git.eska.nyeong.me/nyeong/maki"
+
+[language_servers.maki-lsp]
+name = "Maki LSP"
+languages = ["Maki"]

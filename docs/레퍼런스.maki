@@ -1,0 +1,16 @@
+= 레퍼런스
+
+문서 내에 레퍼런스를 정의해두고 인라인에서 참조할 수 있습니다.
+
+예를 들어 아래와 같이 레퍼런스를 미리 정의한 경우
+
+; [refkey]: <url>
+; [refkey]: [[path]]
+; [refkey]: plain text
+
+레퍼런스의 위치와 상관 없이 문서 중간에 아래처럼 활용할 수 있습니다.
+
+; 정의에 붙인 이름으로 참조하려면 [refkey]
+; 각주로 활용하려면 [^refkey]
+
+; [antora]: Antora Docs, 「Navigation Files and Lists」. <https://docs.antora.org/antora/latest/navigation/files-and-lists/>

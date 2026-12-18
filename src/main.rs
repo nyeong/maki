@@ -1,33 +1,43 @@
-mod check_command;
-mod cli;
-mod commands;
-mod external_links;
-mod format_command;
-mod output;
+mod lsp;
+mod parser;
 
-use commands::{CommandOutcome, run_command};
+use std::{
+    env, fs,
+    io::{self, Write},
+    path::Path,
+    process::ExitCode,
+};
 
-fn main() {
-    let args = std::env::args_os()
-        .map(|argument| argument.into_string())
-        .collect::<Result<Vec<_>, _>>()
-        .unwrap_or_else(|_| {
-            eprintln!("command-line arguments must be valid UTF-8");
-            std::process::exit(2);
-        });
+fn main() -> ExitCode {
+    let mut args = env::args_os().skip(1);
+    let result: Result<(), Box<dyn std::error::Error + Send + Sync>> =
+        match (args.next(), args.next(), args.next()) {
+            (Some(command), Some(file), None) if command == "compile" => {
+                compile(Path::new(&file)).map_err(Into::into)
+            }
+            (Some(command), None, None) if command == "lsp" => lsp::run(),
+            _ => {
+                eprintln!("Usage: maki compile <file>\n       maki lsp");
+                return ExitCode::FAILURE;
+            }
+        };
 
-    let command = cli::parse_args(&args).unwrap_or_else(|e| {
-        eprintln!("{}", e);
-        std::process::exit(2);
-    });
-
-    match run_command(command) {
-        Ok(CommandOutcome::Success) => {}
-        Ok(CommandOutcome::CheckFailed) => std::process::exit(1),
-        Ok(CommandOutcome::OperationalFailure) => std::process::exit(2),
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("{error}");
-            std::process::exit(error.exit_code());
+            eprintln!("maki: {error}");
+            ExitCode::FAILURE
         }
     }
+}
+
+fn compile(path: &Path) -> io::Result<()> {
+    let source = fs::read_to_string(path)
+        .map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", path.display())))?;
+    let document = parser::parse(&source)?;
+    let mut stdout = io::stdout().lock();
+
+    serde_json::to_writer_pretty(&mut stdout, &document)?;
+    writeln!(stdout)?;
+    stdout.flush()
 }
