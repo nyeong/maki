@@ -20,7 +20,10 @@
         "aarch64-linux"
         "x86_64-linux"
       ];
-      flake.homeManagerModules.editors = import ./editors/home-manager.nix { inherit self; };
+      flake.homeManagerModules = {
+        maki-helix = import ./editors/helix/home-manager.nix { inherit self; };
+        maki-zed = import ./editors/zed/home-manager.nix { inherit self; };
+      };
 
       perSystem =
         {
