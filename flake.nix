@@ -2,34 +2,41 @@
   description = "Maki Rust development environment";
 
   inputs = {
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    rust-overlay.url = "github:oxalica/rust-overlay";
+    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
     git-hooks.url = "github:cachix/git-hooks.nix";
     git-hooks.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      git-hooks,
-      ...
-    }:
-    let
-      forAllSystems = nixpkgs.lib.genAttrs [
+    inputs@{ self, flake-parts, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [
         "aarch64-darwin"
         "x86_64-darwin"
         "aarch64-linux"
         "x86_64-linux"
       ];
-    in
-    {
-      checks = forAllSystems (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
+      flake.homeManagerModules.editors = import ./editors/home-manager.nix { inherit self; };
+
+      perSystem =
         {
-          pre-commit = git-hooks.lib.${system}.run {
+          config,
+          pkgs,
+          system,
+          ...
+        }:
+        {
+          packages = import ./editors/packages.nix {
+            inherit pkgs;
+            inherit (inputs) rust-overlay;
+            src = self.outPath;
+            rev = self.rev or "HEAD";
+          };
+          checks.pre-commit = inputs.git-hooks.lib.${system}.run {
             src = ./.;
             hooks = {
               nixfmt = {
@@ -51,17 +58,9 @@
               };
             };
           };
-        }
-      );
 
-      devShells = forAllSystems (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        {
-          default = pkgs.mkShell {
-            inherit (self.checks.${system}.pre-commit) shellHook;
+          devShells.default = pkgs.mkShell {
+            inherit (config.checks.pre-commit) shellHook;
             packages = with pkgs; [
               cargo
               clippy
@@ -74,7 +73,6 @@
               tree-sitter
             ];
           };
-        }
-      );
+        };
     };
 }
